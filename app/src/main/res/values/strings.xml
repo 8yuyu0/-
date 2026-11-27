@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FaceAI OS Lab</string>
+    <string name="nav_live">实时分析</string>
+    <string name="nav_registry">人脸库</string>
+    <string name="nav_monitor">OS 监控</string>
+    <string name="btn_register_face">注册当前人脸</string>
+    <string name="camera_permission_rationale">本实验应用需要使用前置摄像头进行离线人脸检测、活体检测与身份识别，请授予相机权限。</string>
+    <string name="btn_grant_permission">授予相机权限</string>
+    <string name="btn_open_settings">前往系统设置</string>
+</resources>
