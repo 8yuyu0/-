@@ -61,8 +61,33 @@ class CameraPipelineController(
     private var boundLifecycleOwner: LifecycleOwner? = null
     private var boundPreviewView: PreviewView? = null
 
+    @Volatile var isFrontCamera: Boolean = true
+        private set
+
     @Volatile var currentConfig: RuntimeConfig = RuntimeConfig()
         private set
+
+    fun toggleCamera(): Boolean {
+        val provider = cameraProvider ?: return isFrontCamera
+        val targetFront = !isFrontCamera
+        val targetSelector = if (targetFront) {
+            CameraSelector.DEFAULT_FRONT_CAMERA
+        } else {
+            CameraSelector.DEFAULT_BACK_CAMERA
+        }
+        if (!provider.hasCamera(targetSelector)) {
+            onCameraError(if (targetFront) "未检测到前置摄像头硬件" else "未检测到后置摄像头硬件")
+            return isFrontCamera
+        }
+        isFrontCamera = targetFront
+        livenessSmoother.reset()
+        val owner = boundLifecycleOwner
+        val preview = boundPreviewView
+        if (owner != null && preview != null) {
+            mainHandler.post { bindCameraUseCases(owner, preview) }
+        }
+        return isFrontCamera
+    }
 
     // One-shot registration capture flag so registration always extracts a clean 512-D embedding
     private val pendingRegistrationCapture = AtomicBoolean(false)
@@ -113,9 +138,14 @@ class CameraPipelineController(
 
     private fun bindCameraUseCases(lifecycleOwner: LifecycleOwner, previewView: PreviewView) {
         val provider = cameraProvider ?: return
-        val selector = CameraSelector.DEFAULT_FRONT_CAMERA
+        val useFront = isFrontCamera
+        val selector = if (useFront) {
+            CameraSelector.DEFAULT_FRONT_CAMERA
+        } else {
+            CameraSelector.DEFAULT_BACK_CAMERA
+        }
         if (!provider.hasCamera(selector)) {
-            onCameraError("未检测到前置摄像头硬件")
+            onCameraError(if (useFront) "未检测到前置摄像头硬件" else "未检测到后置摄像头硬件")
             return
         }
 
@@ -150,9 +180,9 @@ class CameraPipelineController(
             Trace.beginSection("CameraX_Callback_Frame_$frameId")
             var bitmap: Bitmap? = null
             try {
-                // Convert to upright front-camera mirrored Bitmap on Camera Producer thread,
+                // Convert to upright Bitmap (horizontally mirrored only for front camera),
                 // then immediately close ImageProxy so HAL buffer queue never starves!
-                bitmap = ImageUtils.imageProxyToUprightMirroredBitmap(imageProxy, mirrorHorizontal = true)
+                bitmap = ImageUtils.imageProxyToUprightMirroredBitmap(imageProxy, mirrorHorizontal = useFront)
             } catch (e: Exception) {
                 Log.e(TAG, "Frame conversion failed: ${e.message}")
             } finally {

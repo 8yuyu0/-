@@ -156,6 +156,15 @@ class MainActivity : AppCompatActivity() {
             cameraController.requestRegistrationCapture()
             showConsentRegisterDialog()
         }
+        binding.panelLive.btnSwitchCamera.setOnClickListener {
+            val nowFront = cameraController.toggleCamera()
+            binding.panelLive.btnSwitchCamera.text = if (nowFront) "切后摄" else "切前摄"
+            Toast.makeText(
+                this,
+                if (nowFront) "已切换至前置摄像头（默认）" else "已切换至后置摄像头（方便拍摄他人/照片攻击测试）",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
     }
 
     private fun setupRegistryPanel() {
