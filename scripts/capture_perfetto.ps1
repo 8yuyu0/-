@@ -6,9 +6,13 @@ $ErrorActionPreference = 'Stop'
 $adb = "D:\Android\sdk\platform-tools\adb.exe"
 $outDir = "d:\操作系统\work\captures\perfetto_traces"
 New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+if (-not (Test-Path "D:\Android\faceai_build")) {
+    cmd /c mklink /J "D:\Android\faceai_build" "d:\操作系统\work" | Out-Null
+}
 
 $stamp = Get-Date -Format "yyyyMMdd_HHmmss"
 $localTrace = Join-Path $outDir "faceai_trace_$stamp.pftrace"
+$asciiTrace = "D:\Android\faceai_build\captures\perfetto_traces\faceai_trace_$stamp.pftrace"
 $remoteTrace = "/data/misc/perfetto-traces/faceai_trace.pftrace"
 
 Write-Output "=== 开始采集 $DurationSeconds 秒 Perfetto 系统 Trace ==="
@@ -42,6 +46,6 @@ duration_ms: $($DurationSeconds * 1000)
 "@
 
 $cfg | & $adb shell "perfetto -c - --txt -o $remoteTrace"
-& $adb pull $remoteTrace $localTrace
+& $adb pull $remoteTrace $asciiTrace
 Write-Output "`n=== Trace 已保存: $localTrace ==="
 Write-Output "请在浏览器打开 https://ui.perfetto.dev 加载该文件，查看 CameraX-Analyzer-1、AI-Worker-*、Binder 事务与内核 sched_switch/sched_waking。"

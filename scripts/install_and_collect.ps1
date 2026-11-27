@@ -37,7 +37,11 @@ if ($ShowProcesses -or (-not $PullOnly)) {
 Write-Output "`n=== 拉取应用导出的原始 CSV 实验数据 ==="
 $outDir = "d:\操作系统\work\captures\metrics"
 New-Item -ItemType Directory -Force -Path $outDir | Out-Null
-& $adb pull "/sdcard/Android/data/$pkg/files/metrics/." $outDir 2>&1
+$asciiPullDir = "D:\Android\faceai_build\captures\metrics"
+if (-not (Test-Path "D:\Android\faceai_build")) {
+    cmd /c mklink /J "D:\Android\faceai_build" "d:\操作系统\work" | Out-Null
+}
+& $adb pull "/sdcard/Android/data/$pkg/files/metrics/." $asciiPullDir 2>&1
 Get-ChildItem $outDir -Filter "*.csv" -ErrorAction SilentlyContinue | Select-Object Name, Length, LastWriteTime
 
 if (Get-ChildItem $outDir -Filter "*.csv" -ErrorAction SilentlyContinue) {
