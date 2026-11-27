@@ -16,6 +16,7 @@ from pptx.util import Inches, Pt
 TEMPLATE_PATH = Path(r"D:\模板\SWUPPT模板\SWUPPT模板\03 印象版汇报模板.pptx")
 ROOT = Path(r"d:\操作系统\work")
 CHARTS_DIR = ROOT / "captures" / "charts"
+SCREENSHOTS_DIR = ROOT / "captures" / "screenshots"
 OUT_PPTX = ROOT / "操作系统综合实验汇报_蒲俊宇.pptx"
 
 # Official SWU Impression Template Color Palette (from ppt/theme/theme1.xml)
@@ -534,6 +535,55 @@ def build_presentation():
     ], font_size=11.5, space_after=7)
 
     # =========================================================================
+    # C4b (Slide 9): 真机实测运行演示：活体拦截与身份识别闭环
+    # =========================================================================
+    s = new_content("真机运行演示：活体拦截与身份识别", "PART 02 · 真机实拍")
+
+    # Left half: Spoof attack interception showcase
+    add_card(s, 0.55, 1.22, 5.98, 5.45, fill=CARD_BG, border=SWU_RED, border_pt=1.2)
+    add_card_header(s, 0.75, 1.38, 5.55, "实拍 ① 屏幕/照片翻拍攻击拦截（SPOOF）", SWU_RED)
+    # Phone frame around screenshot 1
+    add_card(s, 0.78, 1.84, 2.38, 4.65, fill=RGBColor(0x0F, 0x17, 0x2A), border=RGBColor(0x33, 0x41, 0x55), border_pt=1.5, radius=0.06)
+    add_picture_fitted(s, SCREENSHOTS_DIR / "real_spoof_intercept.jpg", 0.86, 1.92, 2.22, 4.49)
+    # Key highlights on right of phone 1
+    add_bullets(s, 3.30, 1.92, 3.05, 3.55, [
+        ("精准定位：", "SCRFD 检出红框与 5 个面部关键点精准落于双眼/鼻尖/嘴角。"),
+        ("高置信判假：", "MiniFASNetV2 5 帧平滑判为 SPOOF（活体 0.1% / 风险 99.9%）。"),
+        ("先活体门控生效：", "直接拦截并跳过 EdgeFace 识别（Rec = 0.0 ms），防止翻拍误放行并节省算力。"),
+        ("流畅实时：", "单进程 28.6 FPS，端到端 55.5 ms（Det 37.5 + Live 5.5 ms）。"),
+    ], font_size=10.8, space_after=6)
+    add_card(s, 3.30, 5.62, 3.05, 0.85, fill=RED_LIGHT, border=SWU_RED, border_pt=1.0, radius=0.10)
+    tb_sp = s.shapes.add_textbox(Inches(3.40), Inches(5.70), Inches(2.85), Inches(0.70))
+    tf_sp = tb_sp.text_frame
+    tf_sp.word_wrap = True
+    p_sp = tf_sp.paragraphs[0]
+    r_sp = p_sp.add_run()
+    r_sp.text = "关键证据：Rec = 0.0 ms\n直观印证「活体优先」短路门控设计！"
+    set_run_font(r_sp, 10.2, bold=True, color=SWU_RED)
+
+    # Right half: Live face + Recognition + Duplicate detection showcase
+    add_card(s, 6.78, 1.22, 6.00, 5.45, fill=CARD_BG, border=SWU_GREEN, border_pt=1.2)
+    add_card_header(s, 6.98, 1.38, 5.55, "实拍 ② 真人活体识别与重复人脸防护", SWU_GREEN)
+    # Phone frame around screenshot 2
+    add_card(s, 7.01, 1.84, 2.38, 4.65, fill=RGBColor(0x0F, 0x17, 0x2A), border=RGBColor(0x33, 0x41, 0x55), border_pt=1.5, radius=0.06)
+    add_picture_fitted(s, SCREENSHOTS_DIR / "real_live_recog_dup.jpg", 7.09, 1.92, 2.22, 4.49)
+    # Key highlights on right of phone 2
+    add_bullets(s, 9.53, 1.92, 3.08, 3.55, [
+        ("真人活体通过：", "MiniFASNetV2 判为 Live = 100.0%（风险 0.0%），放行下游识别。"),
+        ("精准身份匹配：", "EdgeFace-XXS 提取 512 维特征，余弦相似度 0.944 命中已注册用户「1」。"),
+        ("重复注册防护：", "再次注册同人脸自动拦截弹窗（cos = 0.935），支持「更新原模板 / 取消」。"),
+        ("OS 指标可见：", "顶部 HUD 实时显示 25.8 FPS、PID 27732、信号量 Permits 1/2 消耗。"),
+    ], font_size=10.8, space_after=6)
+    add_card(s, 9.53, 5.62, 3.08, 0.85, fill=GREEN_LIGHT, border=SWU_GREEN, border_pt=1.0, radius=0.10)
+    tb_lv = s.shapes.add_textbox(Inches(9.63), Inches(5.70), Inches(2.88), Inches(0.70))
+    tf_lv = tb_lv.text_frame
+    tf_lv.word_wrap = True
+    p_lv = tf_lv.paragraphs[0]
+    r_lv = p_lv.add_run()
+    r_lv.text = "关键证据：Live 100% + cos 0.944\n三模型全链路闭环耗时仅 69.5 ms！"
+    set_run_font(r_lv, 10.2, bold=True, color=SWU_GREEN)
+
+    # =========================================================================
     # C5 (Slide 10): 双进程管理、Binder AIDL 与故障隔离实证
     # =========================================================================
     s = new_content("双进程管理、Binder IPC 与崩溃自愈", "PART 03 · 进程与 IPC")
@@ -742,18 +792,18 @@ def build_presentation():
             prs.part.drop_rel(rId)
             del sldIdLst[idx]
 
-    # Now remaining 19 slides in sldIdLst are:
+    # Now remaining 20 slides in sldIdLst are:
     # 0..8: [Cover(0), TOC(1), P1(2), P2(3), P3(4), P4(5), P5(6), P6(7), Closing(8)]
-    # 9..18: [C1(9), C2(10), C3(11), C4(12), C5(13), C6(14), C7(15), C8(16), C9(17), C10(18)]
+    # 9..19: [C1(9), C2(10), C3(11), C4(12), C4b(13), C5(14), C6(15), C7(16), C8(17), C9(18), C10(19)]
     desired_order = [
-        0, 1,           # Cover, TOC
-        2, 9, 10,       # PART 01 + C1, C2
-        3, 11, 12,      # PART 02 + C3, C4
-        4, 13, 14,      # PART 03 + C5, C6
-        5, 15, 16,      # PART 04 + C7, C8
-        6, 17,          # PART 05 + C9
-        7, 18,          # PART 06 + C10
-        8,              # Closing
+        0, 1,             # Cover, TOC
+        2, 9, 10,         # PART 01 + C1, C2
+        3, 11, 12, 13,    # PART 02 + C3, C4, C4b (Real-device screenshots!)
+        4, 14, 15,        # PART 03 + C5, C6
+        5, 16, 17,        # PART 04 + C7, C8
+        6, 18,            # PART 05 + C9
+        7, 19,            # PART 06 + C10
+        8,                # Closing
     ]
     xml_slides = list(sldIdLst)
     for el in xml_slides:
