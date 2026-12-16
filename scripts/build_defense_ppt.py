@@ -811,8 +811,13 @@ def build_presentation():
     for idx in desired_order:
         sldIdLst.append(xml_slides[idx])
 
-    prs.save(str(OUT_PPTX))
-    print(f"SUCCESS: Generated {len(prs.slides)}-slide PPTX -> {OUT_PPTX} ({OUT_PPTX.stat().st_size / 1024 / 1024:.2f} MB)")
+    try:
+        prs.save(str(OUT_PPTX))
+        saved_path = OUT_PPTX
+    except PermissionError:
+        saved_path = ROOT / "操作系统综合实验汇报_蒲俊宇_含真机实拍.pptx"
+        prs.save(str(saved_path))
+    print(f"SUCCESS: Generated {len(prs.slides)}-slide PPTX -> {saved_path} ({saved_path.stat().st_size / 1024 / 1024:.2f} MB)")
 
 
 if __name__ == "__main__":

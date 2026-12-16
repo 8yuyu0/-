@@ -1,0 +1,19 @@
+﻿=== Real-Device & Dual-Process Evidence (Captured via ADB) ===
+Timestamp: 2026-11-27 09:58:08
+Brand/Model: vivo V2324HA
+Android Ver: 16 (SDK 36)
+SoC/ABI: MT6989 (Dimensity 9300) / arm64-v8a
+
+=== ps -A | grep com.oslab.faceai ===
+u0_a168       1158  1150   15357140 192700 0                   0 S com.oslab.faceai:ai_inference
+u0_a168      27732  1150   16835100 398568 0                   0 S com.oslab.faceai
+
+=== dumpsys meminfo com.oslab.faceai ===
+           TOTAL PSS:   245942            TOTAL RSS:   428130       TOTAL SWAP PSS:    15488
+
+=== dumpsys meminfo com.oslab.faceai:ai_inference ===
+           TOTAL PSS:    77482            TOTAL RSS:   195628       TOTAL SWAP PSS:       58
+
+=== Simulated Crash & Auto-Reconnect Service PID History (from CSV logs) ===
+31953 -> (crash/disconnect: -1) -> 31995 -> (crash/disconnect: -1) -> 1158
+Main Process PID remained 27732 throughout (fault isolation verified).
